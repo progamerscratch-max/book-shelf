@@ -90,12 +90,12 @@ function cardPage({ title, desc, pagePath, hash, type, ld, lang }) {
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(image)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<script>location.replace('../../#${hash}');</script>
+<script>location.replace('../../?${hash}');</script>
 </head>
 <body>
 <h1>${esc(title)}</h1>
 <p>${esc(desc)}</p>
-<p><a href="../../#${hash}">Open in Book Shelf 書架</a></p>
+<p><a href="../../?${hash}">Open in Book Shelf 書架</a></p>
 </body>
 </html>
 `;
@@ -121,7 +121,7 @@ for (const b of books) {
   const title = (b.title || 'Untitled') + ' – Book Shelf';
   const desc = excerpt(b.desc) || ((b.author || b.owner || '') + ' · ' + (b.pages || '') + ' pages');
   await writePage(path.join('book', b.id, 'index.html'), cardPage({
-    title, desc, pagePath: '/book/' + b.id + '/', hash: '/book/' + b.id, type: 'book', lang: b.lang,
+    title, desc, pagePath: '/book/' + b.id + '/', hash: 'book=' + b.id, type: 'book', lang: b.lang,
     ld: { '@context': 'https://schema.org', '@type': 'Book', name: b.title || 'Untitled',
           author: { '@type': 'Person', name: b.author || b.owner || '' },
           description: excerpt(b.desc), inLanguage: b.lang || 'en', numberOfPages: b.pages || undefined,
@@ -140,7 +140,7 @@ for (const w of writers.values()) {
   if (!w.name) continue;
   const desc = excerpt(w.bio) || (w.name + ' on Book Shelf 書架');
   await writePage(path.join('writer', w.id, 'index.html'), cardPage({
-    title: w.name + ' – Book Shelf', desc, pagePath: '/writer/' + w.id + '/', hash: '/writer/' + w.id, type: 'profile',
+    title: w.name + ' – Book Shelf', desc, pagePath: '/writer/' + w.id + '/', hash: 'writer=' + w.id, type: 'profile',
     ld: { '@context': 'https://schema.org', '@type': 'Person', name: w.name, description: desc, url: SITE + '/writer/' + w.id + '/' }
   }));
   urls.push({ loc: SITE + '/writer/' + w.id + '/', priority: '0.6' });
