@@ -1,0 +1,30 @@
+# Regenerates the static share-card pages (book/, writer/, books.html,
+# sitemap.xml) from Firestore and commits them, so GitHub Pages serves
+# them without any server functions. Set the SITE_URL repository variable
+# (Settings -> Secrets and variables -> Actions -> Variables) to your
+# site's address; defaults to https://www.book-shelf.eduspace.space
+name: Share pages
+on:
+  schedule:
+    - cron: '17 3 * * *'   # daily
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # PNG icons are binary, so they are generated here from icon.svg
+      - run: |
+          command -v convert >/dev/null && convert -background none icon.svg -resize 512x512 icon-512.png && convert -background none icon.svg -resize 192x192 icon-192.png || true
+      - run: node generate-share-pages.mjs --site "${{ vars.SITE_URL || 'https://www.book-shelf.eduspace.space' }}"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add book writer books.html sitemap.xml index.html robots.txt llms.txt icon-192.png icon-512.png
+          git diff --cached --quiet || git commit -m "Update share pages"
+          git push
