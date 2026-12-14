@@ -424,15 +424,15 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 </head>
 <body>
 <header id="top">
-<a class="brand" href="#/">Book Shelf<span>書架</span></a>
+<a class="brand" href="/">Book Shelf<span>書架</span></a>
 <div class="search"><input id="q" type="search" placeholder="Search title or author" aria-label="Search title or author" data-i18n-ph="searchPh" data-i18n-aria="searchPh"></div>
 <nav>
-<a href="#/browse" id="navHome" data-i18n="browse">Browse</a>
-<a href="#/create" id="navCreate" data-i18n="create">Create</a>
-<a href="#/mybooks" id="navMine" data-i18n="myBooks">My books</a>
-<a href="#/rankings" id="navRankings" data-i18n="rankings">Rankings</a>
-<a href="#/profile" id="navProfile" data-i18n="myProfile">My profile</a>
-<a href="#/settings" id="navSettings" data-i18n="settings">Settings</a>
+<a href="/browse" id="navHome" data-i18n="browse">Browse</a>
+<a href="/create" id="navCreate" data-i18n="create">Create</a>
+<a href="/mybooks" id="navMine" data-i18n="myBooks">My books</a>
+<a href="/rankings" id="navRankings" data-i18n="rankings">Rankings</a>
+<a href="/profile" id="navProfile" data-i18n="myProfile">My profile</a>
+<a href="/settings" id="navSettings" data-i18n="settings">Settings</a>
 <span id="who" hidden></span>
 <button id="authBtn" type="button" data-i18n="signIn">Sign in</button>
 </nav>
@@ -465,7 +465,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 </section>
 
 <section id="vBook" hidden>
-<p><a href="#/" data-i18n="allBooks">← All books</a></p>
+<p><a href="/" data-i18n="allBooks">← All books</a></p>
 <div id="bookBox"></div>
 </section>
 
@@ -512,7 +512,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 <option value="zh-Hant">繁體中文</option>
 <option value="ko">한국어</option>
 </select></label>
-<div class="up-author"><span data-i18n="authorFromProfile">Author / publisher (from your profile)</span><b id="upAuthorName"></b><a href="#/profile" id="upProfileLink" data-i18n="editProfile">Edit profile</a></div>
+<div class="up-author"><span data-i18n="authorFromProfile">Author / publisher (from your profile)</span><b id="upAuthorName"></b><a href="/profile" id="upProfileLink" data-i18n="editProfile">Edit profile</a></div>
 <label><span data-i18n="description">Description</span><textarea id="upDesc" maxlength="1000"></textarea></label>
 <div class="actions" style="margin-top:0">
 <button id="upPreview" type="button" class="alt" disabled data-i18n="preview">Preview</button>
@@ -533,7 +533,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 </section>
 
 <section id="vWriter" hidden>
-<p><a href="#/" data-i18n="allBooks">← All books</a></p>
+<p><a href="/" data-i18n="allBooks">← All books</a></p>
 <div id="writerBox"></div>
 </section>
 
@@ -2150,7 +2150,7 @@ function closePreview() {
   if (previewing) { shutReader(); return; }
   const id = readingId;
   shutReader();
-  location.hash = id ? '#/book/' + id : '#/';
+  navigate(id ? 'book/' + id : '');
 }
 
 function initReader() {
@@ -2400,9 +2400,22 @@ async function recordView(m) {
 // form with the sharing card once the generated pages are deployed.
 const CLEAN_URLS = true;
 const cleanUrls = () => CLEAN_URLS;
-const appBase = location.pathname.replace(/[^/]*$/, '');
-const bookUrl = id => location.origin + (cleanUrls() ? appBase + 'book/' + id + '/' : location.pathname + '#/book/' + id);
-const writerUrl = id => location.origin + (cleanUrls() ? appBase + 'writer/' + id + '/' : location.pathname + '#/writer/' + id);
+const appBase = (() => {
+  let p = location.pathname;
+  p = p.replace(/\/(book|writer|read)\/[^/]+\/?$/, '/');
+  p = p.replace(/\/(browse|create|upload|mybooks|mine|rankings|profile|settings)\/?$/, '/');
+  if (!p.endsWith('/')) p = p.replace(/[^/]*$/, '');
+  return p;
+})();
+// Clean-URL navigation (no '#'): pushState + route(). Direct visits to
+// /create, /book/<id>, … are served by 404.html (a copy of this file) on
+// GitHub Pages, and legacy '#/…' links are converted on arrival.
+function navigate(path) {
+  history.pushState(null, '', appBase + String(path).replace(/^\//, ''));
+  route();
+}
+const bookUrl = id => location.origin + appBase + 'book/' + id + '/';
+const writerUrl = id => location.origin + appBase + 'writer/' + id + '/';
 
 // Update the sharing card + search metadata for the page being shown.
 // (Crawlers that do not run JavaScript get the same card from the static
@@ -2507,7 +2520,7 @@ function loadMore(reset) {
 function makeShelfCard(m) {
   const a = document.createElement('a');
   a.className = 'card shelf-card';
-  a.href = '#/book/' + m.id;
+  a.href = appBase + 'book/' + m.id;
   const stand = document.createElement('div');
   stand.className = 'stand';
   stand.append(buildCover(m, 150));
@@ -2528,7 +2541,7 @@ function makeShelfCard(m) {
 function makeCard(m) {
   const a = document.createElement('a');
   a.className = 'card';
-  a.href = '#/book/' + m.id;
+  a.href = appBase + 'book/' + m.id;
   a.append(buildCover(m, 170));
   const t = document.createElement('div');
   t.className = 'ti';
@@ -2598,7 +2611,7 @@ async function showBook(id) {
     // Clicking the author's name opens the writer's page (with their shelf).
     if (UID_RE.test(m.ownerId)) {
       const a = document.createElement('a');
-      a.href = '#/writer/' + m.ownerId;
+      a.href = appBase + 'writer/' + m.ownerId;
       a.textContent = authorName;
       by.append(a);
     } else by.append(authorName);
@@ -2616,7 +2629,7 @@ async function showBook(id) {
     s.append(tr('publishedBy') + ' ');
     if (UID_RE.test(m.ownerId)) {
       const a = document.createElement('a');
-      a.href = '#/writer/' + m.ownerId;
+      a.href = appBase + 'writer/' + m.ownerId;
       a.textContent = m.owner;
       s.append(a);
     } else s.append(m.owner);
@@ -2637,7 +2650,7 @@ async function showBook(id) {
   read.type = 'button';
   read.className = 'red';
   read.textContent = tr('readBook');
-  read.onclick = () => { location.hash = '#/read/' + id; };
+  read.onclick = () => { navigate('read/' + id); };
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'alt';
@@ -2695,7 +2708,7 @@ async function showBook(id) {
     wp.type = 'button';
     wp.className = 'alt';
     wp.textContent = tr('aboutWriter');
-    wp.onclick = () => { location.hash = '#/writer/' + m.ownerId; };
+    wp.onclick = () => { navigate('writer/' + m.ownerId); };
     act.append(wp);
   }
   if (mine(m)) {
@@ -2703,7 +2716,7 @@ async function showBook(id) {
     del.type = 'button';
     del.className = 'alt';
     del.textContent = tr('delete');
-    del.onclick = async () => { if (await removeBook(m)) location.hash = '#/mybooks'; };
+    del.onclick = async () => { if (await removeBook(m)) navigate('mybooks'); };
     act.append(del);
   }
   info.append(h, by, facts, desc, ratingBox, act, discussion);
@@ -2853,7 +2866,7 @@ async function renderDiscussion(box, m) {
         head.className = 'c-head';
         const nameEl = document.createElement(UID_RE.test(c.uid) ? 'a' : 'span');
         nameEl.className = 'c-name';
-        if (UID_RE.test(c.uid)) nameEl.href = '#/writer/' + c.uid;
+        if (UID_RE.test(c.uid)) nameEl.href = appBase + 'writer/' + c.uid;
         nameEl.textContent = c.name;
         const when = document.createElement('span');
         when.className = 'c-when';
@@ -2907,7 +2920,7 @@ async function renderDiscussion(box, m) {
 }
 
 async function openRead(id) {
-  if (!ID_RE.test(id)) { location.hash = '#/'; return; }
+  if (!ID_RE.test(id)) { navigate(''); return; }
   const my = ++readToken;
   $('loading').hidden = false;
   try {
@@ -2922,7 +2935,7 @@ async function openRead(id) {
     if (my !== readToken) return;
     console.error(e);
     toast(friendlyError(e));
-    location.hash = '#/book/' + id;
+    navigate('book/' + id);
   } finally {
     if (my === readToken) $('loading').hidden = true;
   }
@@ -2975,7 +2988,7 @@ async function showMine() {
     const p = document.createElement('p');
     p.textContent = tr('noPublishedYet');
     const a = document.createElement('a');
-    a.href = '#/create';
+    a.href = appBase + 'create';
     a.textContent = tr('uploadBook');
     box.append(p, a);
     return;
@@ -3000,7 +3013,7 @@ function mineRow(m) {
   edit.className = 'edit';
   edit.hidden = true;
   row.append(info,
-    mk(tr('read'), 'alt', () => { location.hash = '#/book/' + m.id; }),
+    mk(tr('read'), 'alt', () => { navigate('book/' + m.id); }),
     mk(tr('editDetails'), 'alt', () => { edit.hidden = !edit.hidden; }),
     mk(tr('delete'), 'alt', async () => { if (await removeBook(m)) row.remove(); }),
     edit);
@@ -3210,7 +3223,7 @@ async function showWriter(id) {
     eb.type = 'button';
     eb.className = 'alt';
     eb.textContent = tr('editProfile');
-    eb.onclick = () => { location.hash = '#/profile'; };
+    eb.onclick = () => { navigate('profile'); };
     act.append(eb);
   }
   if (act.children.length) wrap.append(act);
@@ -3973,7 +3986,7 @@ async function doUpload() {
     $('upConv').hidden = true;
     setMsg('upFileMsg', '');
     setMsg('upMsg', '');
-    location.hash = '#/book/' + id;
+    navigate('book/' + id);
   } catch (e) {
     console.error(e);
     setMsg('upMsg', friendlyError(e), 'err');
@@ -4141,7 +4154,7 @@ function renderRankings() {
   box.replaceChildren(...rows.map((r, i) => {
     const a = document.createElement('a');
     a.className = 'rank-row';
-    a.href = '#/book/' + r.m.id;
+    a.href = appBase + 'book/' + r.m.id;
     const no = document.createElement('div');
     no.className = 'rank-no';
     no.textContent = String(i + 1);
@@ -4183,7 +4196,13 @@ function showRankings() {
 
 /* ---------- routing ---------- */
 function route() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  // Legacy '#/…' links become clean URLs.
+  if (location.hash.startsWith('#/')) {
+    history.replaceState(null, '', appBase + location.hash.slice(2));
+  }
+  let path = location.pathname;
+  if (appBase !== '/' && path.startsWith(appBase)) path = path.slice(appBase.length);
+  const parts = path.split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const a = parts[0] || '', b = parts[1] || '';
   stopLive();
   if (a !== 'read') {
@@ -4232,7 +4251,7 @@ function route() {
 }
 
 /* ---------- start ---------- */
-$('q').oninput = () => { home.q = $('q').value; if ($('vHome').hidden) location.hash = '#/'; else renderHome(); };
+$('q').oninput = () => { home.q = $('q').value; if ($('vHome').hidden) navigate(''); else renderHome(); };
 $('fLang').onchange = () => { home.lang = $('fLang').value; renderHome(); };
 $('more').onclick = () => loadMore(false);
 $('authBtn').onclick = async () => {
@@ -4257,7 +4276,7 @@ $('profSignIn').onclick = () => openAuth(() => route());
 $('pfAddAward').onclick = () => { pfRow($('pfAwards'), AWARD_FIELDS, null).querySelector('input').focus(); };
 $('pfAddBook').onclick = () => { pfRow($('pfBooks'), PBOOK_FIELDS, null).querySelector('input').focus(); };
 $('pfSave').onclick = saveProfile;
-$('pfView').onclick = () => { if (auth.currentUser) location.hash = '#/writer/' + auth.currentUser.uid; };
+$('pfView').onclick = () => { if (auth.currentUser) navigate('writer/' + auth.currentUser.uid); };
 $('upFile').onchange = onUpFile;
 $('upPick').onclick = () => $('upFile').click();
 {
@@ -4278,20 +4297,35 @@ $('upPick').onclick = () => $('upFile').click();
 document.querySelectorAll('[data-period]').forEach(b => {
   b.onclick = () => { rankPeriod = b.dataset.period; renderRankings(); };
 });
-// Search engines and shared links: /?q=words searches, /?book=<id> and
-// /?writer=<uid> open that page (the clean /book/<id> form is rewritten
-// to the hash route by the generated static pages).
+// Search engines and shared links: /?q=words searches; the generated
+// share pages send humans to /?book=<id> or /?writer=<uid>, which becomes
+// the clean /book/<id> or /writer/<uid> URL here.
 {
   const params = new URLSearchParams(location.search);
-  if (params.get('book')) location.hash = '#/book/' + params.get('book');
-  else if (params.get('writer')) location.hash = '#/writer/' + params.get('writer');
+  if (params.get('book')) history.replaceState(null, '', appBase + 'book/' + params.get('book'));
+  else if (params.get('writer')) history.replaceState(null, '', appBase + 'writer/' + params.get('writer'));
   if (params.get('q')) { home.q = params.get('q'); $('q').value = home.q; }
 }
 $('upGo').onclick = doUpload;
 $('upBuild').onclick = buildFromFile;
 $('upPreview').onclick = previewUpload;
 document.querySelectorAll('input[name="upMode"]').forEach(r => { r.onchange = upOptions; });
+window.addEventListener('popstate', route);
 window.addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.target && a.target !== '_self') return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin) return;
+  if (appBase !== '/' && !url.pathname.startsWith(appBase)) return;
+  const rel = url.pathname.slice(appBase.length);
+  if (/^(|browse|create|upload|mybooks|mine|rankings|profile|settings)\/?$/.test(rel)
+      || /^(book|writer|read)\/[^/]+\/?$/.test(rel)) {
+    e.preventDefault();
+    navigate(rel.replace(/\/$/, ''));
+  }
+});
 $('setUiLang').onchange = () => { setUiLang($('setUiLang').value, true); };
 $('setBookLang').onchange = () => {
   settings.bookLang = $('setBookLang').value;
