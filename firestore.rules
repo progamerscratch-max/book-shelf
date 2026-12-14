@@ -1,0 +1,248 @@
+rules_version = '2';
+
+// Book Shelf — Firestore security rules
+//
+// Data model (no Firebase Storage is used; images are small JPEG data-URLs inside documents):
+//   books/{bookId}                 book details (title, author, cover preview, page count, …)
+//                                  author/owner are the publisher's profile name; lang is one of
+//                                  ja / en / es / zh-Hant / ko (chosen or auto-detected on upload)
+//   books/{bookId}/pages/{pageId}  one document per page   (pageId = p0001, p0002, …)
+//   books/{bookId}/images/{imgId}  page background images  (imgId = i0, i1, …)
+//   profiles/{uid}                 public writer profile (name, about, LinkedIn link, awards, published books)
+//   books/{bookId}/ratings/{uid}   one 1-5 star rating per signed-in reader
+//   books/{bookId}/views/{autoId}  one view event (for the daily/monthly/yearly/overall rankings);
+//                                  the app sends at most one per browser per book per day
+//   books/{bookId}/comments/{autoId}  discussion comments under a book
+//
+// Authors cannot rate their own books (enforced in the ratings rules below,
+// not just hidden in the app).
+//
+// bookId is always  <owner uid>_<8-24 lowercase letters/digits>.  Because the owner is part of the id,
+// pages and images can be authorised without an extra database read.
+//
+// Who may do what
+//   read    : everyone (signed in or not) can read published books, pages and images
+//   create  : only a signed-in user whose e-mail address is verified, only under their own uid
+//   update  : only the owner (and only with valid data); the owner can never be changed
+//   delete  : the owner (an optional admin custom claim can remove abusive books)
+//
+// Writer profiles (profiles/{uid}): everyone can read; only the signed-in user with a verified e-mail address
+// can create or change the profile whose id is their own uid; the owner (or an admin) can delete it.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Collection-group reads, so the app can total ratings and views across
+    // all books for the cards and the rankings. Writes stay governed by the
+    // nested matches under books/{bookId} below.
+    match /{path=**}/ratings/{userId} {
+      allow read: if true;
+    }
+    match /{path=**}/views/{viewId} {
+      allow read: if true;
+    }
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    // Optional: only true for accounts that were given the custom claim  admin: true
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+    function ownsId(bookId) {
+      return signedIn() && bookId.matches(request.auth.uid + '_[a-z0-9]{8,24}');
+    }
+    function bookExists(bookId) {
+      return exists(/databases/$(database)/documents/books/$(bookId));
+    }
+
+    // ---------- validation ----------
+    function validBook(d) {
+      return d.keys().hasOnly(['v', 'ownerId', 'owner', 'title', 'author', 'desc', 'lang', 'rtl',
+                               'wmm', 'hmm', 'pages', 'cover', 'coverImg', 'bytes', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['v', 'ownerId', 'owner', 'title', 'author', 'desc', 'lang', 'rtl',
+                            'wmm', 'hmm', 'pages', 'cover', 'coverImg', 'bytes', 'createdAt', 'updatedAt'])
+        && d.v == 1
+        && d.ownerId == request.auth.uid
+        && d.owner is string && d.owner.size() <= 80
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
+        && d.author is string && d.author.size() <= 80
+        && d.desc is string && d.desc.size() <= 1000
+        && d.lang in ['ja', 'en', 'es', 'zh-Hant', 'ko']
+        && d.rtl is bool
+        && d.wmm is number && d.wmm >= 50 && d.wmm <= 500
+        && d.hmm is number && d.hmm >= 50 && d.hmm <= 500
+        && d.pages is int && d.pages >= 1 && d.pages <= 400
+        && d.cover is string && d.cover.size() <= 40000
+        && d.coverImg is string && d.coverImg.size() <= 60000
+        && d.bytes is int && d.bytes >= 0
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['v', 'name', 'bio', 'linkedin', 'awards', 'books', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['v', 'name', 'bio', 'linkedin', 'awards', 'books', 'createdAt', 'updatedAt'])
+        && d.v == 1
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
+        && d.bio is string && d.bio.size() <= 1000
+        && d.linkedin is string && d.linkedin.size() <= 200
+        && (d.linkedin == '' || d.linkedin.matches('https://([a-z]{2,3}\\.)?linkedin\\.com/.*'))
+        && d.awards is string && d.awards.size() <= 10000
+        && d.books is string && d.books.size() <= 24000
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    function validPage(d) {
+      return d.keys().hasOnly(['n', 'c', 'bx', 'st', 'fc', 'v', 'bg'])
+        && d.keys().hasAll(['n', 'c', 'bx', 'st', 'fc', 'v', 'bg'])
+        && d.n is int && d.n >= 1 && d.n <= 400
+        && d.c is string && d.c.size() <= 100000
+        && d.bx is string && d.bx.size() <= 30000
+        && d.st is string && d.st.size() <= 400
+        && d.fc in ['', 'mid', 'img']
+        && d.v is bool
+        && d.bg is string && (d.bg == '' || d.bg.matches('i[0-9]{1,3}'));
+    }
+
+    function validImage(d) {
+      return d.keys().hasOnly(['d'])
+        && d.d is string && d.d.size() <= 700000
+        && d.d.matches('data:image/jpeg;base64,.*');
+    }
+
+    // ---------- writer profiles ----------
+    match /profiles/{userId} {
+      allow read: if true;
+
+      allow create: if verified()
+        && request.auth.uid == userId
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if verified()
+        && request.auth.uid == userId
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if signedIn()
+        && (request.auth.uid == userId || isAdmin());
+    }
+
+    // ---------- books ----------
+    match /books/{bookId} {
+      allow read: if true;
+
+      allow create: if verified()
+        && ownsId(bookId)
+        && validBook(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if verified()
+        && resource.data.ownerId == request.auth.uid
+        && validBook(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if signedIn()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      // ---------- pages ----------
+      match /pages/{pageId} {
+        allow read: if bookExists(bookId);
+
+        allow create, update: if verified()
+          && ownsId(bookId)
+          && pageId.matches('p[0-9]{4}')
+          && validPage(request.resource.data);
+
+        allow delete: if signedIn() && (ownsId(bookId) || isAdmin());
+      }
+
+      // ---------- ratings (one per reader) ----------
+      match /ratings/{userId} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && bookExists(bookId)
+          && get(/databases/$(database)/documents/books/$(bookId)).data.ownerId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['v', 'stars', 'createdAt', 'updatedAt'])
+          && request.resource.data.v == 1
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if signedIn()
+          && request.auth.uid == userId
+          && get(/databases/$(database)/documents/books/$(bookId)).data.ownerId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['v', 'stars', 'createdAt', 'updatedAt'])
+          && request.resource.data.v == 1
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if signedIn() && (request.auth.uid == userId || isAdmin());
+      }
+
+      // ---------- discussion comments ----------
+      match /comments/{commentId} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && bookExists(bookId)
+          && request.resource.data.keys().hasOnly(['v', 'uid', 'name', 'text', 'createdAt'])
+          && request.resource.data.v == 1
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+
+        // Comments are not edited in the app; deletion by the commenter,
+        // by the book's author (moderating their own book), or by an admin.
+        allow update: if false;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid
+          || get(/databases/$(database)/documents/books/$(bookId)).data.ownerId == request.auth.uid
+          || isAdmin());
+      }
+
+      // ---------- views (ranking events) ----------
+      // Anyone may record a view of a published book, with a fixed shape and
+      // the server time; views can never be changed or removed by clients.
+      match /views/{viewId} {
+        allow read: if true;
+
+        allow create: if bookExists(bookId)
+          && request.resource.data.keys().hasOnly(['v', 'at'])
+          && request.resource.data.v == 1
+          && request.resource.data.at == request.time;
+
+        allow update, delete: if isAdmin();
+      }
+
+      // ---------- background images ----------
+      match /images/{imgId} {
+        allow read: if bookExists(bookId);
+
+        allow create, update: if verified()
+          && ownsId(bookId)
+          && imgId.matches('i[0-9]{1,3}')
+          && validImage(request.resource.data);
+
+        allow delete: if signedIn() && (ownsId(bookId) || isAdmin());
+      }
+    }
+  }
+}
