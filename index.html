@@ -74,13 +74,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #top .search input{margin:0;border-color:transparent;background:#fff;color:#1d2433}
 #top nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-left:auto}
 #top nav a{color:#e8ecf1;text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
-#top nav a:hover,#top nav a.on{border-bottom-color:#e8ecf1}
+#top nav a.on{border-bottom-color:#e8ecf1}
 #top nav button{padding:6px 12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35)}
 #top nav button:hover:not(:disabled){background:rgba(255,255,255,.22)}
 #who{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:inherit;text-decoration:none;max-width:220px}
 #who .who-av{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a8a3c,#146c2e);color:#fff;font-size:14px;font-weight:700}
 #who .who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#who:hover .who-name{text-decoration:underline}
 
 #verify{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:#fff3cd;color:#5c4400;border-bottom:1px solid #e5d28a;font-size:14px}
 #verify button{padding:5px 10px;font-size:13px}
@@ -124,7 +123,6 @@ label.chk input,label.opt input{width:auto;margin:3px 0 0}
 .detail h1{margin:0 0 4px;font:700 calc(var(--fs)*2.25)/1.2 "EB Garamond","Noto Serif TC","Noto Serif JP","Noto Serif KR",serif;overflow-wrap:anywhere}
 .detail .by{margin:0 0 12px;color:var(--muted);font-size:1.07em}
 .detail .by a,.detail .facts a{color:#a8322d;text-decoration:none}
-.detail .by a:hover,.detail .facts a:hover{text-decoration:underline}
 .up-author{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;font-size:.95em}
 .up-author b{overflow-wrap:anywhere}
 .writer .shelf{position:relative;display:flex;flex-wrap:wrap;gap:38px 26px;padding:38px 34px 30px;border-radius:24px;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--border);box-shadow:0 24px 48px -28px rgba(15,35,25,.35),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -409,7 +407,6 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 .comment .c-body{flex:1 1 auto;min-width:0}
 .comment .c-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 .comment .c-name{font-weight:700;color:var(--text);text-decoration:none}
-.comment .c-name:hover{text-decoration:underline}
 .comment .c-when{color:var(--muted);font-size:.85em}
 .comment .c-text{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .comment .c-del{margin-top:6px;padding:0;border:0;background:none;color:var(--err);font-size:.88em;cursor:pointer}
@@ -430,6 +427,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 .create-sub{margin:0 0 8px;font-size:1.35em}
 @media (max-width:560px){.maker-card{flex-wrap:wrap}.maker-go{width:100%;text-align:center}}
 html[data-theme="dark"] .shelf-card .rt{color:#e8c96a}
+a:hover{text-decoration:none}
 </style>
 </head>
 <body>
