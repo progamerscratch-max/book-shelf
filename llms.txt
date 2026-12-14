@@ -1,0 +1,21 @@
+# Book Shelf 書架
+
+> Book Shelf is a web app for reading and publishing books page by page, as a
+> hardcover, softcover, album, notebook or magazine. Writers publish books made
+> with Book Maker, or upload PDF, Word (.docx) or text files. Readers browse,
+> search, rate and read books in Japanese, English, Spanish, Traditional
+> Chinese and Korean.
+
+## Pages
+
+- [Home / browse books](https://www.book-shelf.eduspace.space/): all published books, searchable by title or author, filterable by language. Search URL pattern: `/?q={words}`
+- [Rankings](https://www.book-shelf.eduspace.space/#/rankings): most-read books, daily / monthly / yearly / overall
+- Book page: `https://www.book-shelf.eduspace.space/book/{bookId}/` — title, author, description, rating, and the reader
+- Writer page: `https://www.book-shelf.eduspace.space/writer/{uid}/` — writer profile, awards, published books, and their shelf of books on Book Shelf
+- [All books index](https://www.book-shelf.eduspace.space/books.html): plain list of every published book
+- [Upload a book](https://www.book-shelf.eduspace.space/#/upload): publish a PDF, Word or text file as a book
+
+## Notes
+
+- Book languages: Japanese (ja), English (en), Spanish (es), Traditional Chinese (zh-Hant), Korean (ko). The interface is available in the same five languages.
+- Each book page shows its average reader rating (1–5 stars) and can translate another writer's title and description into the reader's interface language.
