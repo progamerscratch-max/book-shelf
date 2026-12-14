@@ -408,6 +408,18 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 .d-form textarea{min-height:76px;border-radius:14px}
 .d-form .actions{justify-content:flex-end}
 .d-empty{color:var(--muted);padding:10px 0}
+
+/* ---------- create page ---------- */
+.maker-card{display:flex;align-items:center;gap:18px;margin:0 0 34px;padding:22px 24px;border:1px solid var(--border);border-radius:20px;background:var(--surface);color:inherit;text-decoration:none;box-shadow:0 14px 34px -24px rgba(20,40,30,.4);transition:transform .12s,border-color .12s}
+.maker-card:hover{transform:translateY(-2px);border-color:var(--green)}
+.maker-ic{flex:none;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#0a8a3c,#146c2e)}
+.maker-txt{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.maker-txt b{font-size:1.2em}
+.maker-txt span{color:var(--muted)}
+.maker-txt .maker-url{color:var(--green);font-size:.92em;font-weight:600}
+.maker-go{flex:none;padding:12px 20px;border-radius:999px;background:#e5322d;color:#fff;font-weight:700;box-shadow:0 10px 22px -10px rgba(229,50,45,.7)}
+.create-sub{margin:0 0 8px;font-size:1.35em}
+@media (max-width:560px){.maker-card{flex-wrap:wrap}.maker-go{width:100%;text-align:center}}
 </style>
 </head>
 <body>
@@ -416,7 +428,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 <div class="search"><input id="q" type="search" placeholder="Search title or author" aria-label="Search title or author" data-i18n-ph="searchPh" data-i18n-aria="searchPh"></div>
 <nav>
 <a href="#/browse" id="navHome" data-i18n="browse">Browse</a>
-<a href="#/upload" id="navUpload" data-i18n="upload">Upload</a>
+<a href="#/create" id="navCreate" data-i18n="create">Create</a>
 <a href="#/mybooks" id="navMine" data-i18n="myBooks">My books</a>
 <a href="#/rankings" id="navRankings" data-i18n="rankings">Rankings</a>
 <a href="#/profile" id="navProfile" data-i18n="myProfile">My profile</a>
@@ -458,7 +470,14 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 </section>
 
 <section id="vUpload" hidden>
-<h1 class="page-title" data-i18n="uploadTitle">Upload a book</h1>
+<h1 class="page-title" data-i18n="createTitle">Create a book</h1>
+<p class="lead" data-i18n="createLead">Make a new book with Book Maker, or upload a file you already have.</p>
+<a class="maker-card" href="https://book.eduspace.space/" target="_blank" rel="noopener">
+<span class="maker-ic" aria-hidden="true">✎</span>
+<span class="maker-txt"><b data-i18n="bookMaker">Book Maker</b><span data-i18n="bookMakerDesc">Write and design your book page by page, then publish it to Book Shelf.</span><span class="maker-url">book.eduspace.space</span></span>
+<span class="maker-go" data-i18n="openBookMaker">Open Book Maker ↗</span>
+</a>
+<h2 class="create-sub" data-i18n="uploadTitle">Upload a book</h2>
 <p class="lead" data-i18n-html="uploadLead">Upload a <b>PDF</b>, a <b>Word (.docx)</b> or <b>text</b> file and it becomes a book you can read page by page. You can also publish straight from Book Maker with <b>Publish to Book Shelf</b>, or upload the book file saved with <b>Download book file</b>.</p>
 <div class="panel" id="upGate" hidden>
 <p id="upGateText"></p>
@@ -688,7 +707,7 @@ const SETTINGS_KEY = 'bookshelf.settings.v1';
 
 const I18N = {
 en: {
-  browse:'Browse', upload:'Upload', myBooks:'My books', myProfile:'My profile', settings:'Settings',
+  browse:'Browse', upload:'Upload', create:'Create', createTitle:'Create a book', createLead:'Make a new book with Book Maker, or upload a file you already have.', bookMaker:'Book Maker', bookMakerDesc:'Write and design your book page by page, then publish it to Book Shelf.', openBookMaker:'Open Book Maker ↗', myBooks:'My books', myProfile:'My profile', settings:'Settings',
   signIn:'Sign in', signOut:'Sign out', searchPh:'Search title or author',
   verifyText:'Please verify your email address to publish books. We sent a link to', sendAgain:'Send again', iVerified:'I have verified',
   homeLead:'Read books made with Book Maker, page by page, as a hardcover, softcover, album, notebook or magazine.',
@@ -770,7 +789,7 @@ en: {
   errGeneric:'Something went wrong.'
 },
 ja: {
-  browse:'探す', upload:'アップロード', myBooks:'私の本', myProfile:'プロフィール', settings:'設定',
+  browse:'探す', upload:'アップロード', create:'作成', createTitle:'本を作成', createLead:'Book Makerで新しい本を作るか、手元のファイルをアップロードしてください。', bookMaker:'Book Maker', bookMakerDesc:'ページごとに本を書いてデザインし、Book Shelfに公開できます。', openBookMaker:'Book Makerを開く ↗', myBooks:'私の本', myProfile:'プロフィール', settings:'設定',
   signIn:'ログイン', signOut:'ログアウト', searchPh:'タイトルまたは著者を検索',
   verifyText:'本を公開するにはメールアドレスを確認してください。確認リンクを送信しました：', sendAgain:'再送信', iVerified:'確認しました',
   homeLead:'Book Makerで作った本を、ハードカバー、ソフトカバー、アルバム、ノート、雑誌のようにページごとに読めます。',
@@ -852,7 +871,7 @@ ja: {
   errGeneric:'問題が発生しました。'
 },
 es: {
-  browse:'Explorar', upload:'Subir', myBooks:'Mis libros', myProfile:'Mi perfil', settings:'Ajustes',
+  browse:'Explorar', upload:'Subir', create:'Crear', createTitle:'Crear un libro', createLead:'Crea un libro nuevo con Book Maker o sube un archivo que ya tengas.', bookMaker:'Book Maker', bookMakerDesc:'Escribe y diseña tu libro página a página y publícalo en Book Shelf.', openBookMaker:'Abrir Book Maker ↗', myBooks:'Mis libros', myProfile:'Mi perfil', settings:'Ajustes',
   signIn:'Iniciar sesión', signOut:'Cerrar sesión', searchPh:'Buscar título o autor',
   verifyText:'Verifica tu correo electrónico para publicar libros. Enviamos un enlace a', sendAgain:'Enviar de nuevo', iVerified:'Ya lo verifiqué',
   homeLead:'Lee libros hechos con Book Maker, página a página, como tapa dura, tapa blanda, álbum, cuaderno o revista.',
@@ -934,7 +953,7 @@ es: {
   errGeneric:'Algo salió mal.'
 },
 'zh-Hant': {
-  browse:'瀏覽', upload:'上傳', myBooks:'我的書', myProfile:'我的個人檔案', settings:'設定',
+  browse:'瀏覽', upload:'上傳', create:'創作', createTitle:'創作一本書', createLead:'用 Book Maker 製作新書，或上傳你已有的檔案。', bookMaker:'Book Maker', bookMakerDesc:'逐頁撰寫與設計你的書，然後發布到 Book Shelf 書架。', openBookMaker:'開啟 Book Maker ↗', myBooks:'我的書', myProfile:'我的個人檔案', settings:'設定',
   signIn:'登入', signOut:'登出', searchPh:'搜尋書名或作者',
   verifyText:'請驗證你的電子郵件地址以發布書籍。我們已寄出連結至', sendAgain:'重新寄送', iVerified:'我已驗證',
   homeLead:'逐頁閱讀用 Book Maker 製作的書，就像精裝書、平裝書、相簿、筆記本或雜誌一樣。',
@@ -1016,7 +1035,7 @@ es: {
   errGeneric:'發生了問題。'
 },
 ko: {
-  browse:'둘러보기', upload:'업로드', myBooks:'내 책', myProfile:'내 프로필', settings:'설정',
+  browse:'둘러보기', upload:'업로드', create:'만들기', createTitle:'책 만들기', createLead:'Book Maker로 새 책을 만들거나, 이미 있는 파일을 업로드하세요.', bookMaker:'Book Maker', bookMakerDesc:'페이지별로 책을 쓰고 디자인한 뒤 Book Shelf에 게시하세요.', openBookMaker:'Book Maker 열기 ↗', myBooks:'내 책', myProfile:'내 프로필', settings:'설정',
   signIn:'로그인', signOut:'로그아웃', searchPh:'제목 또는 저자 검색',
   verifyText:'책을 게시하려면 이메일 주소를 인증하세요. 링크를 보냈습니다:', sendAgain:'다시 보내기', iVerified:'인증했습니다',
   homeLead:'Book Maker로 만든 책을 양장본, 문고본, 앨범, 노트, 잡지처럼 페이지별로 읽어 보세요.',
@@ -2956,7 +2975,7 @@ async function showMine() {
     const p = document.createElement('p');
     p.textContent = tr('noPublishedYet');
     const a = document.createElement('a');
-    a.href = '#/upload';
+    a.href = '#/create';
     a.textContent = tr('uploadBook');
     box.append(p, a);
     return;
@@ -4173,15 +4192,15 @@ function route() {
     shutReader();
   }
   for (const v of ['vHome', 'vBook', 'vUpload', 'vMine', 'vWriter', 'vProfile', 'vSettings', 'vRankings']) $(v).hidden = true;
-  ['navHome', 'navUpload', 'navMine', 'navProfile', 'navSettings', 'navRankings'].forEach(n => $(n).classList.remove('on'));
+  ['navHome', 'navCreate', 'navMine', 'navProfile', 'navSettings', 'navRankings'].forEach(n => $(n).classList.remove('on'));
   document.title = 'Book Shelf 書架';
   if (a === 'book' || a === 'read') {
     $('vBook').hidden = false;
     if (a === 'book') showBook(b);
     else openRead(b);
-  } else if (a === 'upload') {
+  } else if (a === 'create' || a === 'upload') {
     $('vUpload').hidden = false;
-    $('navUpload').classList.add('on');
+    $('navCreate').classList.add('on');
     showUpload();
   } else if (a === 'mybooks' || a === 'mine') {
     $('vMine').hidden = false;
