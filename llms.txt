@@ -9,11 +9,11 @@
 ## Pages
 
 - [Home / browse books](https://www.book-shelf.eduspace.space/): all published books, searchable by title or author, filterable by language. Search URL pattern: `/?q={words}`
-- [Rankings](https://www.book-shelf.eduspace.space/#/rankings): most-read books, daily / monthly / yearly / overall
+- [Rankings](https://www.book-shelf.eduspace.space): most-read books, daily / monthly / yearly / overall
 - Book page: `https://www.book-shelf.eduspace.space/book/{bookId}/` — title, author, description, rating, and the reader
 - Writer page: `https://www.book-shelf.eduspace.space/writer/{uid}/` — writer profile, awards, published books, and their shelf of books on Book Shelf
 - [All books index](https://www.book-shelf.eduspace.space/books.html): plain list of every published book
-- [Upload a book](https://www.book-shelf.eduspace.space/#/create): publish a PDF, Word or text file as a book
+- [Upload a book](https://www.book-shelf.eduspace.space): publish a PDF, Word or text file as a book
 
 ## Notes
 
