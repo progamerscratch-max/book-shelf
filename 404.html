@@ -77,7 +77,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #top nav a:hover,#top nav a.on{border-bottom-color:#e8ecf1}
 #top nav button{padding:6px 12px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35)}
 #top nav button:hover:not(:disabled){background:rgba(255,255,255,.22)}
-#who{font-size:13px;opacity:.85;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:inherit;text-decoration:none;max-width:220px}
+#who .who-av{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a8a3c,#146c2e);color:#fff;font-size:14px;font-weight:700}
+#who .who-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who:hover .who-name{text-decoration:underline}
 
 #verify{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:#fff3cd;color:#5c4400;border-bottom:1px solid #e5d28a;font-size:14px}
 #verify button{padding:5px 10px;font-size:13px}
@@ -124,15 +127,21 @@ label.chk input,label.opt input{width:auto;margin:3px 0 0}
 .detail .by a:hover,.detail .facts a:hover{text-decoration:underline}
 .up-author{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;font-size:.95em}
 .up-author b{overflow-wrap:anywhere}
-.writer .shelf{display:flex;flex-wrap:wrap;gap:30px 22px;width:fit-content;max-width:100%;padding:26px 26px 20px;border-radius:18px;background:var(--shelf-bg);box-shadow:inset 0 0 0 1px var(--shelf-edge),0 18px 36px -24px rgba(60,40,10,.55)}
-.shelf-card{width:172px;gap:0}
-.shelf-card .stand{display:flex;align-items:flex-end;justify-content:center;height:228px}
-.shelf-card .cv{box-shadow:0 14px 20px -10px rgba(40,25,5,.55),inset 5px 0 0 rgba(0,0,0,.08)}
-.shelf-card:hover .cv,.shelf-card:focus-visible .cv{transform:translateY(-5px)}
-/* the plank each book stands on; widened into the gap so a row reads as one board */
-.shelf-card .plank{width:calc(100% + 22px);height:12px;margin:0 -11px;border-radius:3px;background:var(--plank);box-shadow:0 3px 0 var(--plank-edge),0 10px 14px -8px rgba(60,40,10,.6)}
-.shelf-card .ti{margin-top:14px}
-.shelf-card .au{margin-top:2px}
+.writer .shelf{position:relative;display:flex;flex-wrap:wrap;gap:38px 26px;padding:38px 34px 30px;border-radius:24px;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--border);box-shadow:0 24px 48px -28px rgba(15,35,25,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.writer .shelf::before{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;background:radial-gradient(ellipse 90% 55% at 50% -10%,rgba(212,175,55,.14),transparent 60%)}
+.shelf-card{position:relative;width:176px;gap:0}
+.shelf-card .stand{display:flex;align-items:flex-end;justify-content:center;height:236px}
+.shelf-card .cv{border-radius:3px 7px 7px 3px;box-shadow:0 22px 30px -14px rgba(20,25,20,.5),0 4px 8px -4px rgba(20,25,20,.35),inset 6px 0 0 rgba(0,0,0,.1),inset -1px 0 0 rgba(255,255,255,.35);transition:transform .18s ease,box-shadow .18s ease}
+.shelf-card:hover .cv,.shelf-card:focus-visible .cv{transform:translateY(-8px);box-shadow:0 32px 40px -16px rgba(20,25,20,.55),0 6px 12px -6px rgba(20,25,20,.35),inset 6px 0 0 rgba(0,0,0,.1)}
+/* one continuous shelf board per row: dark walnut with a brass front edge */
+.shelf-card .plank{width:calc(100% + 26px);height:14px;margin:0 -13px;border-radius:3px;background:linear-gradient(180deg,#6b4a2f 0%,#54381f 55%,#3d2812 100%);box-shadow:inset 0 1px 0 rgba(255,225,180,.45),inset 0 -3px 0 #c9a24b,0 14px 18px -10px rgba(40,25,5,.65)}
+.shelf-card .ti{margin-top:16px;font-size:1.02em;letter-spacing:.01em}
+.shelf-card .au{margin-top:3px}
+.shelf-card .meta{margin-top:5px;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.shelf-card .rt{margin-top:8px;padding:3px 11px;border-radius:999px;background:rgba(212,175,55,.16);color:#9a7b1e;font-size:.85em;font-weight:700}
+.shelf-card .rt span{font-weight:400;opacity:.75}
+.shelf-empty{padding:34px 24px;border:1.5px dashed var(--border);border-radius:24px;text-align:center;color:var(--muted);background:var(--surface)}
+@media (max-width:560px){.writer .shelf{padding:28px 16px 24px;gap:32px 14px;justify-content:center}}
 .detail .desc{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .detail .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;font-size:.87em;color:var(--muted)}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
@@ -420,6 +429,7 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 .maker-go{flex:none;padding:12px 20px;border-radius:999px;background:#e5322d;color:#fff;font-weight:700;box-shadow:0 10px 22px -10px rgba(229,50,45,.7)}
 .create-sub{margin:0 0 8px;font-size:1.35em}
 @media (max-width:560px){.maker-card{flex-wrap:wrap}.maker-go{width:100%;text-align:center}}
+html[data-theme="dark"] .shelf-card .rt{color:#e8c96a}
 </style>
 </head>
 <body>
@@ -428,12 +438,12 @@ label.chk input[type=checkbox]:checked::after{left:23px}
 <div class="search"><input id="q" type="search" placeholder="Search title or author" aria-label="Search title or author" data-i18n-ph="searchPh" data-i18n-aria="searchPh"></div>
 <nav>
 <a href="/browse" id="navHome" data-i18n="browse">Browse</a>
+<a href="/rankings" id="navRankings" data-i18n="rankings">Rankings</a>
 <a href="/create" id="navCreate" data-i18n="create">Create</a>
 <a href="/mybooks" id="navMine" data-i18n="myBooks">My books</a>
-<a href="/rankings" id="navRankings" data-i18n="rankings">Rankings</a>
 <a href="/profile" id="navProfile" data-i18n="myProfile">My profile</a>
 <a href="/settings" id="navSettings" data-i18n="settings">Settings</a>
-<span id="who" hidden></span>
+<a id="who" href="/profile" hidden></a>
 <button id="authBtn" type="button" data-i18n="signIn">Sign in</button>
 </nav>
 </header>
@@ -2229,8 +2239,25 @@ function closeAuth() { $('authDlg').hidden = true; afterAuth = null; }
 
 function renderAuth() {
   const u = auth.currentUser;
-  $('who').hidden = !u;
-  $('who').textContent = u ? u.email : '';
+  const who = $('who');
+  who.hidden = !u;
+  if (u) {
+    // Show the writer's profile name, not their email address.
+    const fallback = (u.email || '').split('@')[0];
+    const show = name => {
+      if (!auth.currentUser || auth.currentUser.uid !== u.uid) return;
+      const av = document.createElement('span');
+      av.className = 'who-av';
+      av.textContent = [...(name || '?')][0] || '?';
+      const nm = document.createElement('span');
+      nm.className = 'who-name';
+      nm.textContent = name;
+      who.replaceChildren(av, nm);
+      who.title = name;
+    };
+    show(fallback);
+    loadMyProfileName().then(name => { if (name) show(name); }).catch(() => {});
+  } else who.replaceChildren();
   $('authBtn').textContent = u ? tr('signOut') : tr('signIn');
   $('verify').hidden = !(u && !u.emailVerified);
   if (u) $('verifyMail').textContent = u.email;
@@ -2532,7 +2559,10 @@ function makeShelfCard(m) {
   const au = document.createElement('div');
   au.className = 'au';
   au.textContent = m.author || m.owner;
-  a.append(stand, plank, t, au);
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = [langName(m.lang), tr('pagesCount', { n: m.pages })].filter(Boolean).join(' · ');
+  a.append(stand, plank, t, au, meta);
   const rt = cardRating(m);
   if (rt) a.append(rt);
   return a;
@@ -3241,8 +3271,8 @@ async function showWriter(id) {
     shelf.replaceChildren(...books.map(makeShelfCard));
     section(tr('onShelf'), shelf);
   } else {
-    const empty = document.createElement('p');
-    empty.className = 'muted';
+    const empty = document.createElement('div');
+    empty.className = 'shelf-empty';
     empty.textContent = tr('shelfEmpty');
     section(tr('onShelf'), empty);
   }
@@ -3422,6 +3452,7 @@ async function saveProfile() {
       updatedAt: serverTimestamp()
     });
     myProfileName = name;
+    renderAuth();
     // Books already on the shelf carry the profile name too, so a rename
     // here renames the author/publisher on those books as well.
     try {
