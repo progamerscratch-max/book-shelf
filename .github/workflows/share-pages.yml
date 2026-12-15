@@ -1,8 +1,6 @@
 # Regenerates the static share-card pages (book/, writer/, books.html,
 # sitemap.xml) from Firestore and commits them, so GitHub Pages serves
-# them without any server functions. Set the SITE_URL repository variable
-# (Settings -> Secrets and variables -> Actions -> Variables) to your
-# site's address; defaults to https://www.book-shelf.eduspace.space
+# them without any server functions.
 name: Share pages
 on:
   schedule:
@@ -14,23 +12,32 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Manual clone instead of actions/checkout: this repository uses
+      # SHA-256 object IDs, and checkout fails fetching the commit SHA
+      # ("couldn't find remote ref"). Plain git clone handles it.
+      - name: Clone repository
+        run: |
+          git clone --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       # PNG icons are binary, so they are generated here from icon.svg.
-      # rsvg-convert is installed explicitly: ImageMagick's SVG rendering
-      # is not guaranteed on the runner, and a missing PNG must not fail
-      # the whole run (share cards reference icon-512.png).
-      - run: |
+      - name: Generate PNG icons
+        working-directory: repo
+        run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
           rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
           rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
       # 404.html is a copy of index.html so clean URLs (/create,
-      # /book/<id>, …) work on GitHub Pages; keep them in sync.
-      - run: cp index.html 404.html
-      - run: node generate-share-pages.mjs --site "${{ vars.SITE_URL || 'https://www.book-shelf.eduspace.space' }}"
-      - run: |
+      # /book/<id>, ...) work on GitHub Pages; keep them in sync.
+      - name: Sync 404 and generate share pages
+        working-directory: repo
+        run: |
+          cp index.html 404.html
+          node generate-share-pages.mjs --site "${{ vars.SITE_URL || 'https://www.book-shelf.eduspace.space' }}"
+      - name: Commit changes
+        working-directory: repo
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add book writer books.html sitemap.xml index.html 404.html robots.txt llms.txt
