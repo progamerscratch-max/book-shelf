@@ -25,7 +25,7 @@ jobs:
       - name: Generate PNG icons
         working-directory: repo
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin fonts-noto-cjk
           rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
           rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
       # 404.html is a copy of index.html so clean URLs (/create,
@@ -35,6 +35,13 @@ jobs:
         run: |
           cp index.html 404.html
           node generate-share-pages.mjs --site "${{ vars.SITE_URL || 'https://www.book-shelf.eduspace.space' }}"
+      # Crawlers do not accept SVG og:images, so rasterise the cards.
+      - name: Rasterise sharing cards
+        working-directory: repo
+        run: |
+          for f in book/*/og.svg writer/*/og.svg; do
+            [ -f "$f" ] && rsvg-convert -w 1200 -h 630 "$f" -o "${f%.svg}.png"
+          done
       - name: Commit changes
         working-directory: repo
         run: |
