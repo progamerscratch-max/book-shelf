@@ -209,7 +209,7 @@ for (const b of books) {
     author: b.author || b.owner || '',
     pills: [
       soc.ratings ? '★ ' + (soc.stars / soc.ratings).toFixed(1) + ' (' + soc.ratings + ')' : '',
-      soc.views ? '👁 ' + soc.views : '',
+      soc.views ? soc.views + (soc.views === 1 ? ' view' : ' views') : '',
       b.pages ? b.pages + ' pages' : '',
       LANG_LABEL[b.lang] || b.lang || ''
     ]
