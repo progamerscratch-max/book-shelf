@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static share-card pages for Book Shelf — no server functions needed.
+// Static share-card pages for Book Shalf — no server functions needed.
 //
 // Crawlers (Facebook, WhatsApp, X, search engines) do not run JavaScript,
 // so each book and writer gets a tiny static page with the right Open
@@ -80,7 +80,7 @@ function cardPage({ title, desc, pagePath, hash, type, ld, lang, image }) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="${esc(type)}">
-<meta property="og:site_name" content="Book Shelf 書架">
+<meta property="og:site_name" content="書架仔 Book Shalf">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
@@ -97,7 +97,7 @@ function cardPage({ title, desc, pagePath, hash, type, ld, lang, image }) {
 <body>
 <h1>${esc(title)}</h1>
 <p>${esc(desc)}</p>
-<p><a href="../../?${hash}">Open in Book Shelf 書架</a></p>
+<p><a href="../../?${hash}">Open in 書架仔 Book Shalf</a></p>
 </body>
 </html>
 `;
@@ -149,7 +149,7 @@ function ogCardSvg({ kicker, title, desc, author, pills }) {
 </defs>
 <rect width="1200" height="630" fill="url(#glow)"/>
 <rect width="1200" height="630" fill="url(#fade)"/>
-<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shelf</text>
+<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shalf</text>
 ${titleSvg}
 ${descSvg}
 <circle cx="100" cy="549" r="28" fill="#146c2e"/>
@@ -198,10 +198,10 @@ const profiles = profileDocs.map(d => ({ id: docId(d), ...fields(d) }));
 await rm(path.join(OUT, 'book'), { recursive: true, force: true });
 await rm(path.join(OUT, 'writer'), { recursive: true, force: true });
 
-const urls = [{ loc: SITE + '/', priority: '1.0' }, { loc: SITE + '/books.html', priority: '0.9' }];
+const urls = [{ loc: SITE + '/', priority: '1.0' }, { loc: SITE + '/info', priority: '0.7' }, { loc: SITE + '/books.html', priority: '0.9' }];
 
 for (const b of books) {
-  const title = (b.title || 'Untitled') + ' – Book Shelf';
+  const title = (b.title || 'Untitled') + ' – Book Shalf';
   const desc = excerpt(b.desc) || ((b.author || b.owner || '') + ' · ' + (b.pages || '') + ' pages');
   const soc = social.get(b.id) || { stars: 0, ratings: 0, views: 0 };
   await writePage(path.join('book', b.id, 'og.svg'), ogCardSvg({
@@ -233,14 +233,14 @@ for (const b of books) {
 }
 for (const w of writers.values()) {
   if (!w.name) continue;
-  const desc = excerpt(w.bio) || (w.name + ' on Book Shelf 書架');
+  const desc = excerpt(w.bio) || (w.name + ' on 書架仔 Book Shalf');
   const mine = books.filter(b => b.ownerId === w.id);
   await writePage(path.join('writer', w.id, 'og.svg'), ogCardSvg({
     kicker: 'Writer', title: w.name, desc: excerpt(w.bio), author: w.name,
     pills: [mine.length ? mine.length + (mine.length === 1 ? ' book' : ' books') : '']
   }));
   await writePage(path.join('writer', w.id, 'index.html'), cardPage({
-    title: w.name + ' – Book Shelf', desc, pagePath: '/writer/' + w.id + '/', hash: 'writer=' + w.id, type: 'profile',
+    title: w.name + ' – Book Shalf', desc, pagePath: '/writer/' + w.id + '/', hash: 'writer=' + w.id, type: 'profile',
     image: SITE + '/writer/' + w.id + '/og.png',
     ld: { '@context': 'https://schema.org', '@type': 'Person', name: w.name, description: desc, url: SITE + '/writer/' + w.id + '/' }
   }));
@@ -252,12 +252,12 @@ const indexHtml = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>All books – Book Shelf 書架</title>
-<meta name="description" content="Every book published on Book Shelf 書架, in Japanese, English, Spanish, Traditional Chinese and Korean.">
+<title>All books – 書架仔 Book Shalf</title>
+<meta name="description" content="Every book published on 書架仔 Book Shalf, in Japanese, English, Spanish, Traditional Chinese and Korean.">
 <link rel="canonical" href="${esc(SITE)}/books.html">
 </head>
 <body>
-<h1>Book Shelf 書架</h1>
+<h1>書架仔 Book Shalf</h1>
 <ul>
 ${books.map(b => '  <li><a href="book/' + esc(b.id) + '/">' + esc(b.title || 'Untitled') + '</a>'
   + (b.author || b.owner ? ' — ' + esc(b.author || b.owner) : '')

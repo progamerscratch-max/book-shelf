@@ -1,6 +1,6 @@
-# Book Shelf 書架
+# 書架仔 Book Shalf
 
-> Book Shelf is a web app for reading and publishing books page by page, as a
+> Book Shalf is a web app for reading and publishing books page by page, as a
 > hardcover, softcover, album, notebook or magazine. Writers publish books made
 > with Book Maker, or upload PDF, Word (.docx) or text files. Readers browse,
 > search, rate and read books in Japanese, English, Spanish, Traditional
@@ -8,14 +8,15 @@
 
 ## Pages
 
+- [Info / about and other EdU Space tools](https://www.book-shelf.eduspace.space): about 書架仔 Book Shalf and other free EdU Space student tools (EC Timetable, Free MOOCs with Certificates, Sub & Superscript Copier, Book Maker).
 - [Home / browse books](https://www.book-shelf.eduspace.space/): all published books, searchable by title or author, filterable by language. Search URL pattern: `/?q={words}`
 - [Rankings](https://www.book-shelf.eduspace.space): most-read books, daily / monthly / yearly / overall
 - Book page: `https://www.book-shelf.eduspace.space/book/{bookId}/` — title, author, description, rating, and the reader
-- Writer page: `https://www.book-shelf.eduspace.space/writer/{uid}/` — writer profile, awards, published books, and their shelf of books on Book Shelf
+- Writer page: `https://www.book-shelf.eduspace.space/writer/{uid}/` — writer profile, awards, published books, and their shelf of books on Book Shalf
 - [All books index](https://www.book-shelf.eduspace.space/books.html): plain list of every published book
 - [Upload a book](https://www.book-shelf.eduspace.space): publish a PDF, Word or text file as a book
 
 ## Notes
 
-- Book languages: Japanese (ja), English (en), Spanish (es), Traditional Chinese (zh-Hant), Korean (ko). The interface is available in the same five languages.
+- Book languages: the 20 most common languages — English (en), Simplified Chinese (zh-Hans), Traditional Chinese (zh-Hant), Hindi (hi), Spanish (es), French (fr), Arabic (ar), Bengali (bn), Portuguese (pt), Russian (ru), Urdu (ur), Indonesian (id), German (de), Japanese (ja), Marathi (mr), Telugu (te), Turkish (tr), Tamil (ta), Vietnamese (vi), Korean (ko). The interface is available in the same 20 languages.
 - Each book page shows its average reader rating (1–5 stars) and can translate another writer's title and description into the reader's interface language.
