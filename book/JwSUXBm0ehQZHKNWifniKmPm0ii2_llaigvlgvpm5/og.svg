@@ -9,7 +9,7 @@
 </defs>
 <rect width="1200" height="630" fill="url(#glow)"/>
 <rect width="1200" height="630" fill="url(#fade)"/>
-<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shelf</text>
+<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shalf</text>
 <text x="72" y="315" font-size="94" font-weight="700" fill="#ffffff">散文集</text>
 
 <circle cx="100" cy="549" r="28" fill="#146c2e"/>
