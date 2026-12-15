@@ -69,9 +69,9 @@ async function listCollection(name) {
   return docs;
 }
 
-function cardPage({ title, desc, pagePath, hash, type, ld, lang }) {
+function cardPage({ title, desc, pagePath, hash, type, ld, lang, image }) {
   const url = SITE + pagePath;
-  const image = SITE + '/icon-512.png';
+  image = image || (SITE + '/icon-512.png');
   return `<!doctype html>
 <html lang="${esc(lang || 'en')}">
 <head>
@@ -85,6 +85,8 @@ function cardPage({ title, desc, pagePath, hash, type, ld, lang }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
@@ -101,13 +103,94 @@ function cardPage({ title, desc, pagePath, hash, type, ld, lang }) {
 `;
 }
 
+
+const charW = ch => /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60]/.test(ch) ? 1 : 0.55;
+function wrapText(text, maxEm, maxLines) {
+  const lines = []; let line = '', w = 0;
+  for (const ch of String(text || '').replace(/\s+/g, ' ').trim()) {
+    const cw = charW(ch);
+    if (w + cw > maxEm && line) { lines.push(line.trim()); line = ''; w = 0; if (lines.length === maxLines) break; }
+    if (ch === ' ' && !line) continue;
+    line += ch; w += cw;
+  }
+  if (lines.length < maxLines && line.trim()) lines.push(line.trim());
+  const joined = lines.join(' ');
+  if (joined.length < String(text || '').replace(/\s+/g, ' ').trim().length && lines.length) {
+    lines[lines.length - 1] = lines[lines.length - 1].replace(/.$/, '…');
+  }
+  return lines;
+}
+const LANG_LABEL = { en:'English','zh-Hans':'简体中文','zh-Hant':'繁體中文',hi:'हिन्दी',es:'Español',fr:'Français',ar:'العربية',bn:'বাংলা',pt:'Português',ru:'Русский',ur:'اردو',id:'Bahasa Indonesia',de:'Deutsch',ja:'日本語',mr:'मराठी',te:'తెలుగు',tr:'Türkçe',ta:'தமிழ்',vi:'Tiếng Việt',ko:'한국어' };
+function ogCardSvg({ kicker, title, desc, author, pills }) {
+  const titleLines = wrapText(title, 11.5, 2);
+  const descLines = wrapText(desc, 27, 3);
+  const titleSize = titleLines.some(l => [...l].reduce((a, c) => a + charW(c), 0) > 9.5) ? 78 : 94;
+  let y = 205;
+  const titleSvg = titleLines.map(l => `<text x="72" y="${y += titleSize + 16}" font-size="${titleSize}" font-weight="700" fill="#ffffff">${esc(l)}</text>`).join('\n');
+  y += 30;
+  const descSvg = descLines.map(l => `<text x="72" y="${y += 50}" font-size="38" fill="#c9ccd4">${esc(l)}</text>`).join('\n');
+  const initial = esc([...(author || 'B')][0] || 'B');
+  let px = 1160;
+  const pillSvg = (pills || []).filter(Boolean).reverse().map(t => {
+    const w = Math.round([...t].reduce((a, c) => a + charW(c), 0) * 28) + 50;
+    px -= w;
+    const g = `<g><rect x="${px}" y="522" width="${w}" height="54" rx="27" fill="#1c1e26" stroke="#33363f"/><text x="${px + w / 2}" y="558" font-size="28" fill="#e8eaf0" text-anchor="middle">${esc(t)}</text></g>`;
+    px -= 14;
+    return g;
+  }).join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="'Noto Sans CJK TC','Noto Sans CJK SC','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans',sans-serif">
+<defs>
+<radialGradient id="glow" cx="78%" cy="0%" r="90%">
+<stop offset="0%" stop-color="#5a2d3a"/><stop offset="45%" stop-color="#2b1e33"/><stop offset="100%" stop-color="#0d0e13"/>
+</radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+<stop offset="55%" stop-color="#0d0e13" stop-opacity="0"/><stop offset="100%" stop-color="#0d0e13" stop-opacity="0.85"/>
+</linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#glow)"/>
+<rect width="1200" height="630" fill="url(#fade)"/>
+<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shelf</text>
+${titleSvg}
+${descSvg}
+<circle cx="100" cy="549" r="28" fill="#146c2e"/>
+<text x="100" y="560" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">${initial}</text>
+<text x="146" y="561" font-size="34" fill="#e8eaf0">${esc(author || '')}</text>
+${pillSvg}
+</svg>
+`;
+}
+async function fetchSocial() {
+  // Ratings + view counts for the card pills, via collection-group query.
+  const out = new Map();
+  for (const cg of ['ratings', 'views']) {
+    try {
+      const r = await fetch('https://firestore.googleapis.com/v1/projects/' + PROJECT +
+        '/databases/(default)/documents:runQuery', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: cg, allDescendants: true }], limit: 10000 } })
+      });
+      if (!r.ok) continue;
+      for (const row of await r.json()) {
+        if (!row.document) continue;
+        const parts = row.document.name.split('/');
+        const bookId = parts[parts.indexOf('books') + 1];
+        const e = out.get(bookId) || { stars: 0, ratings: 0, views: 0 };
+        if (cg === 'ratings') { e.stars += Number(val((row.document.fields || {}).stars)) || 0; e.ratings++; }
+        else e.views++;
+        out.set(bookId, e);
+      }
+    } catch (e) { /* pills are optional */ }
+  }
+  return out;
+}
+
 async function writePage(rel, html) {
   const file = path.join(OUT, rel);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, html);
 }
 
-const [bookDocs, profileDocs] = await Promise.all([listCollection('books'), listCollection('profiles')]);
+const [bookDocs, profileDocs, social] = await Promise.all([listCollection('books'), listCollection('profiles'), fetchSocial()]);
 const books = bookDocs.map(d => ({ id: docId(d), ...fields(d) }));
 const profiles = profileDocs.map(d => ({ id: docId(d), ...fields(d) }));
 
@@ -120,8 +203,20 @@ const urls = [{ loc: SITE + '/', priority: '1.0' }, { loc: SITE + '/books.html',
 for (const b of books) {
   const title = (b.title || 'Untitled') + ' – Book Shelf';
   const desc = excerpt(b.desc) || ((b.author || b.owner || '') + ' · ' + (b.pages || '') + ' pages');
+  const soc = social.get(b.id) || { stars: 0, ratings: 0, views: 0 };
+  await writePage(path.join('book', b.id, 'og.svg'), ogCardSvg({
+    kicker: 'Book', title: b.title || 'Untitled', desc: excerpt(b.desc),
+    author: b.author || b.owner || '',
+    pills: [
+      soc.ratings ? '★ ' + (soc.stars / soc.ratings).toFixed(1) + ' (' + soc.ratings + ')' : '',
+      soc.views ? '👁 ' + soc.views : '',
+      b.pages ? b.pages + ' pages' : '',
+      LANG_LABEL[b.lang] || b.lang || ''
+    ]
+  }));
   await writePage(path.join('book', b.id, 'index.html'), cardPage({
     title, desc, pagePath: '/book/' + b.id + '/', hash: 'book=' + b.id, type: 'book', lang: b.lang,
+    image: SITE + '/book/' + b.id + '/og.png',
     ld: { '@context': 'https://schema.org', '@type': 'Book', name: b.title || 'Untitled',
           author: { '@type': 'Person', name: b.author || b.owner || '' },
           description: excerpt(b.desc), inLanguage: b.lang || 'en', numberOfPages: b.pages || undefined,
@@ -139,8 +234,14 @@ for (const b of books) {
 for (const w of writers.values()) {
   if (!w.name) continue;
   const desc = excerpt(w.bio) || (w.name + ' on Book Shelf 書架');
+  const mine = books.filter(b => b.ownerId === w.id);
+  await writePage(path.join('writer', w.id, 'og.svg'), ogCardSvg({
+    kicker: 'Writer', title: w.name, desc: excerpt(w.bio), author: w.name,
+    pills: [mine.length ? mine.length + (mine.length === 1 ? ' book' : ' books') : '']
+  }));
   await writePage(path.join('writer', w.id, 'index.html'), cardPage({
     title: w.name + ' – Book Shelf', desc, pagePath: '/writer/' + w.id + '/', hash: 'writer=' + w.id, type: 'profile',
+    image: SITE + '/writer/' + w.id + '/og.png',
     ld: { '@context': 'https://schema.org', '@type': 'Person', name: w.name, description: desc, url: SITE + '/writer/' + w.id + '/' }
   }));
   urls.push({ loc: SITE + '/writer/' + w.id + '/', priority: '0.6' });

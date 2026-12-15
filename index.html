@@ -2100,7 +2100,7 @@ const writerUrl = id => location.origin + appBase + 'writer/' + id + '/';
 // Update the sharing card + search metadata for the page being shown.
 // (Crawlers that do not run JavaScript get the same card from the static
 // pages made by generate-share-pages.mjs.)
-function setShareMeta(title, desc, url, ld) {
+function setShareMeta(title, desc, url, ld, image) {
   document.title = title;
   const set = (sel, val) => { const e = document.querySelector(sel); if (e) e.setAttribute('content', val); };
   const excerpt = (desc || '').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -2108,6 +2108,7 @@ function setShareMeta(title, desc, url, ld) {
   set('meta[property="og:title"]', title);
   set('meta[property="og:description"]', excerpt || title);
   set('meta[property="og:url"]', url);
+  if (image) { set('meta[property="og:image"]', image); set('meta[name="twitter:image"]', image); }
   set('meta[name="twitter:title"]', title);
   set('meta[name="twitter:description"]', excerpt || title);
   const canon = document.querySelector('link[rel="canonical"]');
@@ -2296,7 +2297,8 @@ async function showBook(id) {
   }
   setShareMeta(m.title + ' – Book Shelf', m.desc || m.title, bookUrl(id),
     { '@context': 'https://schema.org', '@type': 'Book', name: m.title, author: { '@type': 'Person', name: m.author || m.owner },
-      description: (m.desc || '').slice(0, 300), inLanguage: m.lang, url: bookUrl(id), numberOfPages: m.pages });
+      description: (m.desc || '').slice(0, 300), inLanguage: m.lang, url: bookUrl(id), numberOfPages: m.pages },
+    location.origin + appBase + 'book/' + id + '/og.png');
   ensureFonts(m.lang);
   recordView(m);
   const wrap = document.createElement('div');
@@ -2881,7 +2883,8 @@ async function showWriter(id) {
   books.sort((a, b) => b.updated - a.updated);
   const name = (prof && prof.name) || (books[0] && (books[0].owner || books[0].author)) || tr('writer');
   setShareMeta(name + ' – Book Shelf', (prof && prof.bio) || name, writerUrl(id),
-    { '@context': 'https://schema.org', '@type': 'Person', name, description: ((prof && prof.bio) || '').slice(0, 300), url: writerUrl(id) });
+    { '@context': 'https://schema.org', '@type': 'Person', name, description: ((prof && prof.bio) || '').slice(0, 300), url: writerUrl(id) },
+    location.origin + appBase + 'writer/' + id + '/og.png');
 
   const wrap = document.createElement('div');
   wrap.className = 'writer';
