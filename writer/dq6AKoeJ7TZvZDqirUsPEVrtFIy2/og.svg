@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="'Noto Sans CJK TC','Noto Sans CJK SC','Noto Sans CJK JP','Noto Sans CJK KR','Noto Sans',sans-serif">
+<defs>
+<radialGradient id="glow" cx="78%" cy="0%" r="90%">
+<stop offset="0%" stop-color="#5a2d3a"/><stop offset="45%" stop-color="#2b1e33"/><stop offset="100%" stop-color="#0d0e13"/>
+</radialGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+<stop offset="55%" stop-color="#0d0e13" stop-opacity="0"/><stop offset="100%" stop-color="#0d0e13" stop-opacity="0.85"/>
+</linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#glow)"/>
+<rect width="1200" height="630" fill="url(#fade)"/>
+<text x="72" y="82" font-size="34" font-weight="700" fill="#e5484d">Book Shelf</text>
+<text x="72" y="315" font-size="94" font-weight="700" fill="#ffffff">Sky</text>
+
+<circle cx="100" cy="549" r="28" fill="#146c2e"/>
+<text x="100" y="560" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">S</text>
+<text x="146" y="561" font-size="34" fill="#e8eaf0">Sky</text>
+
+</svg>
